@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "engineVersion": "0.3.0",
+  "id": "satay-blue",
+  "name": "Satay Blue",
+  "description": "Sixties and seventies print. Cyan blues, dull yellows, faded reds.",
+  "inputColorSpace": "srgb",
+  "gradingDomain": "srgb-encoded",
+  "exposureEV": 0,
+  "temperature": 0,
+  "tint": 0,
+  "contrast": 0.08,
+  "highlights": -0.2,
+  "shadows": 0,
+  "saturation": -0.12,
+  "curves": {
+    "master": [
+      [
+        0,
+        0.03
+      ],
+      [
+        0.25,
+        0.245
+      ],
+      [
+        0.75,
+        0.75
+      ],
+      [
+        1,
+        0.97
+      ]
+    ],
+    "red": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "green": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "blue": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "mixer": {
+    "red": {
+      "hue": 0.08,
+      "saturation": -0.25,
+      "luminance": 0.05
+    },
+    "orange": {
+      "hue": 0,
+      "saturation": -0.1,
+      "luminance": 0
+    },
+    "yellow": {
+      "hue": -0.05,
+      "saturation": -0.3,
+      "luminance": -0.05
+    },
+    "green": {
+      "hue": 0.1,
+      "saturation": -0.2,
+      "luminance": 0
+    },
+    "aqua": {
+      "hue": 0,
+      "saturation": 0.05,
+      "luminance": 0
+    },
+    "blue": {
+      "hue": -0.45,
+      "saturation": 0,
+      "luminance": 0.03
+    },
+    "purple": {
+      "hue": -0.2,
+      "saturation": -0.15,
+      "luminance": 0
+    },
+    "magenta": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    }
+  },
+  "grading": {
+    "shadows": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "midtones": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "highlights": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "balance": 0
+  },
+  "effects": {
+    "grain": 0,
+    "halation": 0,
+    "bloom": 0,
+    "vignette": 0
+  }
+}

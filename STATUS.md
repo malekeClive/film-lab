@@ -12,7 +12,7 @@ Updated 2026-12-29.
 
 ## Test results
 
-185 automated tests pass, in Node and in Chrome. They cover:
+204 automated tests pass, in Node and in Chrome. They cover:
 
 - **Phase A:** transfer functions, exact neutral rendering, all 8 EXIF orientations, profile detection, P3 conversion, tile seams, GPU object cleanup, context loss and rejected files.
 - **Phase B:** ±1 EV on linear patches, gray staying neutral, tone order, highlight recovery, curve interpolation and validation, GPU vs CPU at both ends of every slider, graded export vs preview, and the histogram.
@@ -40,13 +40,12 @@ Dragging sliders on a 16 MP photo at 2x pixel density: median frame 17 ms. The f
 
 - Recipes and photos exist only in one browser on one computer. There is no backup except exporting recipes as JSON.
 - With Film Lab open in two tabs, the last save wins and the other tab does not update.
-- The three looks are provisional. They were judged on six small landscape images only: no skin, street or indoor light.
 - A very full disk (storage quota) has an error message, but that case has not been tested.
 - There is no undo; each control has a reset.
 - Strong saturation can clip and shift hue.
 - The color mixer and grading have only been judged on a synthetic chart, not on camera photos.
 - Camera RAW opens through its embedded JPEG only, and some cameras store a small one. Checked with 12 real files (3 NEF, 3 ARW, 2 CR2, 2 RAF, 2 DNG); no phone DNG yet.
-- The four looks in `recipes/` are drafts, judged only on color patches. The twelve in `recipes/film/` were judged on five outdoor photos and skin-color patches, not on real skin or a Fujifilm camera's output. They do not copy any film stock.
+- The 26 shipped looks (`recipes/`) were judged by eye on five outdoor photos and skin-color patches, not on real skin or against output of the cameras that inspired them.
 - An older copy of the app cannot read format 2 recipes.
 - The adjustment strengths are first choices and have not been tuned on a range of camera photos.
 - Above preview resolution, zoom enlarges the 2048 px preview; the status bar says so. Exports are unaffected.

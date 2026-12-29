@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "engineVersion": "0.3.0",
+  "id": "cinnamon-still",
+  "name": "Cinnamon Still",
+  "description": "Night cinema negative. Cool blue-green cast, warm lights. No red glow yet.",
+  "inputColorSpace": "srgb",
+  "gradingDomain": "srgb-encoded",
+  "exposureEV": 0,
+  "temperature": -0.28,
+  "tint": 0,
+  "contrast": -0.02,
+  "highlights": -0.3,
+  "shadows": 0.08,
+  "saturation": -0.05,
+  "curves": {
+    "master": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "red": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "green": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "blue": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "mixer": {
+    "red": {
+      "hue": 0.05,
+      "saturation": 0.12,
+      "luminance": 0
+    },
+    "orange": {
+      "hue": 0,
+      "saturation": 0.12,
+      "luminance": 0.03
+    },
+    "yellow": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "green": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "aqua": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "blue": {
+      "hue": -0.15,
+      "saturation": -0.05,
+      "luminance": 0
+    },
+    "purple": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "magenta": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    }
+  },
+  "grading": {
+    "shadows": {
+      "hue": 190,
+      "amount": 0.09,
+      "luminance": 0
+    },
+    "midtones": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "highlights": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "balance": 0
+  },
+  "effects": {
+    "grain": 0,
+    "halation": 0,
+    "bloom": 0,
+    "vignette": 0
+  }
+}

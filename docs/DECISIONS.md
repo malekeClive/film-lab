@@ -43,5 +43,6 @@ Phase D, same date.
 29. **Draft looks join existing libraries through a database upgrade.** Each batch is added once. A recipe with the same id is kept, and deleted looks stay deleted.
 30. **Camera RAW through the embedded JPEG only.** The mobile input is expected to be processed JPEG, so looks should be tuned on camera-processed photos. Developing sensor data would need a decoder, a base look and a higher-precision input path.
 31. **Only the embedded JPEG is stored.** RAW files are often 25 to 80 MB each. The cost: if real RAW development comes later, those photos must be imported again.
+32. **Retired looks are removed only when untouched.** The first seven looks left the default set at the owner's request. Their files stay in `recipes/archive/`, which is how the app recognizes an unedited copy.
 
 Open: how the mobile app evaluates recipes; browser support matrix; final look calibration; mobile integration.

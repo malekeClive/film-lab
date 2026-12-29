@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "engineVersion": "0.3.0",
+  "id": "ricotta-nectarine",
+  "name": "Ricotta Nectarine",
+  "description": "Faded print from negative film. Color stays clear, peach warmth.",
+  "inputColorSpace": "srgb",
+  "gradingDomain": "srgb-encoded",
+  "exposureEV": 0,
+  "temperature": 0,
+  "tint": 0,
+  "contrast": -0.08,
+  "highlights": -0.25,
+  "shadows": 0.08,
+  "saturation": -0.08,
+  "curves": {
+    "master": [
+      [
+        0,
+        0.045
+      ],
+      [
+        0.25,
+        0.26
+      ],
+      [
+        0.75,
+        0.755
+      ],
+      [
+        1,
+        0.97
+      ]
+    ],
+    "red": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "green": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "blue": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "mixer": {
+    "red": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "orange": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "yellow": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "green": {
+      "hue": 0.1,
+      "saturation": -0.12,
+      "luminance": 0
+    },
+    "aqua": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "blue": {
+      "hue": -0.15,
+      "saturation": -0.1,
+      "luminance": 0.05
+    },
+    "purple": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "magenta": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    }
+  },
+  "grading": {
+    "shadows": {
+      "hue": 190,
+      "amount": 0.05,
+      "luminance": 0
+    },
+    "midtones": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "highlights": {
+      "hue": 25,
+      "amount": 0.08,
+      "luminance": 0
+    },
+    "balance": 0
+  },
+  "effects": {
+    "grain": 0,
+    "halation": 0,
+    "bloom": 0,
+    "vignette": 0
+  }
+}

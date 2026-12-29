@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "engineVersion": "0.3.0",
+  "id": "leckerli-noir",
+  "name": "Leckerli Noir",
+  "description": "Bold black and white. Deep blacks, bright whites, dark skies.",
+  "inputColorSpace": "srgb",
+  "gradingDomain": "srgb-encoded",
+  "exposureEV": 0,
+  "temperature": 0,
+  "tint": 0,
+  "contrast": 0.42,
+  "highlights": -0.1,
+  "shadows": -0.1,
+  "saturation": -1,
+  "curves": {
+    "master": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "red": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "green": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "blue": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "mixer": {
+    "red": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0.12
+    },
+    "orange": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0.14
+    },
+    "yellow": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0.12
+    },
+    "green": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "aqua": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": -0.2
+    },
+    "blue": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": -0.35
+    },
+    "purple": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "magenta": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    }
+  },
+  "grading": {
+    "shadows": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "midtones": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "highlights": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "balance": 0
+  },
+  "effects": {
+    "grain": 0,
+    "halation": 0,
+    "bloom": 0,
+    "vignette": 0
+  }
+}

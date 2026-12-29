@@ -1,10 +1,10 @@
-import { LOOK_BATCHES } from '@/lib/recipes/looks'
+import { LOOK_BATCHES, RETIRED_LOOKS } from '@/lib/recipes/looks'
 import { Database } from '@/lib/storage/database'
 
 let opening: Promise<Database> | null = null
 
 export function openStorage(): Promise<Database> {
-  opening ??= Database.open('film-lab', LOOK_BATCHES)
+  opening ??= Database.open('film-lab', LOOK_BATCHES, RETIRED_LOOKS)
   return opening
 }
 

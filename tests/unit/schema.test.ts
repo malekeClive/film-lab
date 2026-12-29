@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest'
-import { STARTER_LOOKS } from '@/lib/recipes/looks'
+import { FILM_LOOKS } from '@/lib/recipes/looks'
 import {
   IDENTITY_RECIPE, isNeutral, NEUTRAL_BAND, NEUTRAL_CURVES, NEUTRAL_GRADING, NEUTRAL_MIXER, NEUTRAL_ZONE, type Recipe,
 } from '@/lib/recipes/recipe'
 import { parseRecipe, parseRecipeJson, sameRecipe, serializeRecipe, slugify } from '@/lib/recipes/schema'
 
-test('starter looks are valid, distinct and survive a JSON round trip exactly', () => {
-  expect(new Set(STARTER_LOOKS.map(({ id }) => id)).size).toBe(3)
-  for (const look of STARTER_LOOKS) {
+test('shipped looks are valid, distinct and survive a JSON round trip exactly', () => {
+  expect(new Set(FILM_LOOKS.map(({ id }) => id)).size).toBe(FILM_LOOKS.length)
+  for (const look of FILM_LOOKS) {
     expect(isNeutral(look)).toBe(false)
     expect(parseRecipeJson(serializeRecipe(look))).toEqual(look)
   }
@@ -53,7 +53,7 @@ test('new color fields survive a JSON round trip exactly', () => {
 })
 
 test('field order does not matter for equality', () => {
-  const [look] = STARTER_LOOKS
+  const [look] = FILM_LOOKS
   expect(sameRecipe(look, Object.fromEntries(Object.entries(look).reverse()) as unknown as typeof look)).toBe(true)
   expect(sameRecipe(look, { ...look, tint: 0.01 })).toBe(false)
 })

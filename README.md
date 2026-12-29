@@ -37,7 +37,7 @@ Recipes and copies of imported photos live in this browser's storage for this ad
 ## Layout
 
 ```
-recipes/            looks as JSON, added to the library once; film/ has the film-style set
+recipes/            looks as JSON and what inspired them; added to the library once
 src/lib/image/      file inspection (EXIF, ICC, PNG chunks), JPEG from camera RAW, decoding
 src/lib/engine/     shaders, renderer, curve, histogram, framing math, CPU reference
 src/lib/export/     full-resolution tiled export

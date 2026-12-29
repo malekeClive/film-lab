@@ -1,6 +1,7 @@
 import type { ImageInfo } from '../image/inspect'
 import { FilmLabError } from '../image/errors'
 import type { Recipe } from '../recipes/recipe'
+import { parseRecipe, sameRecipe } from '../recipes/schema'
 
 export interface StoredPhoto {
   id: string
@@ -13,7 +14,18 @@ export interface StoredPhoto {
   addedAt: number
 }
 
-const VERSION = 3
+const VERSION = 4
+/** Databases older than this may still hold retired looks. */
+const RETIRED_IN = 4
+
+/** Whether a stored recipe still is exactly what was shipped. Unreadable data counts as changed. */
+function isUntouched(stored: unknown, shipped: Recipe): boolean {
+  try {
+    return sameRecipe(parseRecipe(stored), shipped)
+  } catch {
+    return false
+  }
+}
 
 const settle = <T>(request: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
@@ -28,8 +40,13 @@ export class Database {
   /**
    * `starters[n]` is written once, when a database moves past version n. So new
    * looks reach existing libraries, and deleted ones do not come back.
+   * `retired` looks are removed once, unless the user changed them.
    */
-  static async open(name: string, starters: readonly (readonly Recipe[])[]): Promise<Database> {
+  static async open(
+    name: string,
+    starters: readonly (readonly Recipe[])[],
+    retired: readonly Recipe[] = [],
+  ): Promise<Database> {
     const request = indexedDB.open(name, VERSION)
     request.onupgradeneeded = ({ oldVersion }) => {
       if (oldVersion < 1) {
@@ -37,6 +54,12 @@ export class Database {
         request.result.createObjectStore('recipes', { keyPath: 'id' })
       }
       const recipes = request.transaction!.objectStore('recipes')
+      for (const recipe of oldVersion < RETIRED_IN ? retired : []) {
+        const stored = recipes.get(recipe.id)
+        stored.onsuccess = () => {
+          if (isUntouched(stored.result, recipe)) recipes.delete(recipe.id)
+        }
+      }
       for (const recipe of starters.slice(oldVersion, VERSION).flat()) {
         // The user may have imported and edited this look already: keep theirs.
         const existing = recipes.getKey(recipe.id)

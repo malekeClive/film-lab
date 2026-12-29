@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "engineVersion": "0.3.0",
+  "id": "portobello",
+  "name": "Portobello",
+  "description": "Portrait negative. Warm natural skin, soft contrast, pastel greens.",
+  "inputColorSpace": "srgb",
+  "gradingDomain": "srgb-encoded",
+  "exposureEV": 0.1,
+  "temperature": 0.05,
+  "tint": 0,
+  "contrast": -0.06,
+  "highlights": -0.35,
+  "shadows": 0.1,
+  "saturation": -0.06,
+  "curves": {
+    "master": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "red": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "green": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "blue": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "mixer": {
+    "red": {
+      "hue": 0.05,
+      "saturation": -0.05,
+      "luminance": 0.03
+    },
+    "orange": {
+      "hue": 0,
+      "saturation": 0.02,
+      "luminance": 0.05
+    },
+    "yellow": {
+      "hue": -0.05,
+      "saturation": -0.08,
+      "luminance": 0.03
+    },
+    "green": {
+      "hue": -0.08,
+      "saturation": -0.18,
+      "luminance": 0.05
+    },
+    "aqua": {
+      "hue": 0,
+      "saturation": -0.1,
+      "luminance": 0.03
+    },
+    "blue": {
+      "hue": -0.15,
+      "saturation": -0.15,
+      "luminance": 0.05
+    },
+    "purple": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "magenta": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    }
+  },
+  "grading": {
+    "shadows": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "midtones": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "highlights": {
+      "hue": 40,
+      "amount": 0.05,
+      "luminance": 0
+    },
+    "balance": 0
+  },
+  "effects": {
+    "grain": 0,
+    "halation": 0,
+    "bloom": 0,
+    "vignette": 0
+  }
+}

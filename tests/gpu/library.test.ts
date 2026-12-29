@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { Renderer } from '@/lib/engine/renderer'
 import { decodeImage } from '@/lib/image/decode'
-import { DRAFT_LOOKS, FILM_LOOKS, LOOK_BATCHES, STARTER_LOOKS } from '@/lib/recipes/looks'
+import { CAMERA_LOOKS, FILM_LOOKS, LOOK_BATCHES, RETIRED_LOOKS } from '@/lib/recipes/looks'
 import { NEUTRAL_CURVES, type Recipe } from '@/lib/recipes/recipe'
 import { parseRecipe, parseRecipeJson, serializeRecipe } from '@/lib/recipes/schema'
 import { Database } from '@/lib/storage/database'
 import { colorChart, compare, encodeImage } from '@/lib/testing/fixtures'
+
+/** Three looks to fill a test library with. */
+const STARTER_LOOKS = ['quiet-35', 'sunday', 'vivid'].map((id) => RETIRED_LOOKS.find((look) => look.id === id)!)
 
 let name: string
 let db: Database
@@ -34,50 +37,55 @@ test('recipes survive a reopen; deleted starters do not come back', async () => 
   expect((await recipes()).find(({ id }) => id === 'quiet-35')).toEqual(edited)
 })
 
-test('an existing library gets the new looks once and keeps what the user changed', async () => {
+/** A library as an earlier version of the app left it. */
+async function oldLibrary(version: number, stored: unknown[]) {
   const old = `test-${crypto.randomUUID()}`
-  const mine = { ...DRAFT_LOOKS[0], contrast: 0.5 }
-  const photo = { id: 'p', addedAt: 1 }
   await new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open(old, 1)
+    const request = indexedDB.open(old, version)
     request.onupgradeneeded = () => {
-      request.result.createObjectStore('photos', { keyPath: 'id' }).put(photo)
+      request.result.createObjectStore('photos', { keyPath: 'id' }).put({ id: 'p', addedAt: 1 })
       const store = request.result.createObjectStore('recipes', { keyPath: 'id' })
-      store.put(STARTER_LOOKS[0]) // the other starters were deleted
-      store.put(mine)
+      for (const recipe of stored) store.put(recipe)
     }
     request.onsuccess = () => (request.result.close(), resolve())
     request.onerror = () => reject(request.error)
   })
-  let upgraded = await Database.open(old, LOOK_BATCHES)
-  const list = (await upgraded.listRecipes()).map(parseRecipe)
-  expect(list.map(({ id }) => id).sort()).toEqual([STARTER_LOOKS[0], ...DRAFT_LOOKS, ...FILM_LOOKS].map(({ id }) => id).sort())
-  expect(list.find(({ id }) => id === mine.id)).toEqual(mine)
-  expect(await upgraded.listPhotos()).toEqual([photo])
-  await upgraded.deleteRecipe(DRAFT_LOOKS[1].id)
-  upgraded.close()
-  upgraded = await Database.open(old, LOOK_BATCHES)
-  expect(await upgraded.listRecipes()).toHaveLength(DRAFT_LOOKS.length + FILM_LOOKS.length)
-  upgraded.close()
+  return old
+}
+const idsOf = (looks: readonly unknown[]) => looks.map((look) => (look as Recipe).id).sort()
+
+test.each([1, 2, 3])('upgrading version %i removes untouched old looks and keeps the user\'s work', async (version) => {
+  const edited = { ...RETIRED_LOOKS[0], contrast: 0.5 }
+  const renamed = { ...RETIRED_LOOKS[1], name: 'Mine now' }
+  const own = { ...RETIRED_LOOKS[2], id: 'own', name: 'Own look' }
+  // The first version stored looks in format 1.
+  const { mixer: _m, grading: _g, ...rest } = STARTER_LOOKS[0]
+  const format1 = { ...rest, schemaVersion: 1, engineVersion: '0.2.0', curves: { master: rest.curves.master } }
+  const editedFilm = { ...FILM_LOOKS[0], tint: 0.2 }
+  const oldFilm = version === 3 ? [editedFilm, FILM_LOOKS[1]] : [] // the user deleted the rest
+  const old = await oldLibrary(version, [...RETIRED_LOOKS.slice(2), edited, renamed, own, format1, ...oldFilm])
+
+  let library = await Database.open(old, LOOK_BATCHES, RETIRED_LOOKS)
+  const stored = await library.listRecipes()
+  const film = version === 3 ? oldFilm : FILM_LOOKS
+  expect(idsOf(stored)).toEqual(idsOf([edited, renamed, own, ...film, ...CAMERA_LOOKS]))
+  for (const kept of [edited, renamed, own, ...oldFilm]) expect(stored).toContainEqual(kept)
+  expect(await library.listPhotos()).toEqual([{ id: 'p', addedAt: 1 }])
+
+  await library.deleteRecipe(CAMERA_LOOKS[0].id)
+  library.close()
+  library = await Database.open(old, LOOK_BATCHES, RETIRED_LOOKS)
+  expect(await library.listRecipes()).toHaveLength(stored.length - 1)
+  library.close()
   indexedDB.deleteDatabase(old)
 })
 
-test('a library that already has the drafts only gets the film looks', async () => {
-  const old = `test-${crypto.randomUUID()}`
-  await new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open(old, 2)
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore('photos', { keyPath: 'id' })
-      request.result.createObjectStore('recipes', { keyPath: 'id' }).put(DRAFT_LOOKS[0])
-    }
-    request.onsuccess = () => (request.result.close(), resolve())
-    request.onerror = () => reject(request.error)
-  })
-  const upgraded = await Database.open(old, LOOK_BATCHES)
-  const ids = (await upgraded.listRecipes()).map((recipe) => (recipe as Recipe).id)
-  expect(ids.sort()).toEqual([DRAFT_LOOKS[0], ...FILM_LOOKS].map(({ id }) => id).sort())
-  upgraded.close()
-  indexedDB.deleteDatabase(old)
+test('a new library gets only the current looks', async () => {
+  const fresh = `test-${crypto.randomUUID()}`
+  const library = await Database.open(fresh, LOOK_BATCHES, RETIRED_LOOKS)
+  expect(idsOf(await library.listRecipes())).toEqual(idsOf([...FILM_LOOKS, ...CAMERA_LOOKS]))
+  library.close()
+  indexedDB.deleteDatabase(fresh)
 })
 
 test('photos are stored byte for byte, in import order', async () => {

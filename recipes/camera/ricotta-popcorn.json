@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "engineVersion": "0.3.0",
+  "id": "ricotta-popcorn",
+  "name": "Ricotta Popcorn",
+  "description": "Yellow-toned cinema. Golden light, olive greens, quiet color.",
+  "inputColorSpace": "srgb",
+  "gradingDomain": "srgb-encoded",
+  "exposureEV": 0,
+  "temperature": 0,
+  "tint": 0,
+  "contrast": 0.12,
+  "highlights": -0.25,
+  "shadows": 0,
+  "saturation": -0.2,
+  "curves": {
+    "master": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "red": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "green": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "blue": [
+      [
+        0,
+        0.01
+      ],
+      [
+        0.5,
+        0.47
+      ],
+      [
+        1,
+        0.92
+      ]
+    ]
+  },
+  "mixer": {
+    "red": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "orange": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "yellow": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "green": {
+      "hue": -0.25,
+      "saturation": -0.15,
+      "luminance": -0.05
+    },
+    "aqua": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "blue": {
+      "hue": -0.2,
+      "saturation": -0.25,
+      "luminance": -0.05
+    },
+    "purple": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "magenta": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    }
+  },
+  "grading": {
+    "shadows": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "midtones": {
+      "hue": 42,
+      "amount": 0.08,
+      "luminance": 0
+    },
+    "highlights": {
+      "hue": 40,
+      "amount": 0.1,
+      "luminance": 0
+    },
+    "balance": 0
+  },
+  "effects": {
+    "grain": 0,
+    "halation": 0,
+    "bloom": 0,
+    "vignette": 0
+  }
+}
