@@ -64,6 +64,8 @@ function evaluateCurve(view: DataView, offset: number, x: number): number {
     const p = (i: number) => s15Fixed16(view, offset + 12 + i * 4)
     if (form === 0) return x ** p(0)
     if (form === 3) return x >= p(4) ? (p(1) * x + p(2)) ** p(0) : p(3) * x
+    // Form 3 plus two offsets. Chrome writes sRGB this way, with both at 0.
+    if (form === 4) return x >= p(4) ? (p(1) * x + p(2)) ** p(0) + p(5) : p(3) * x + p(6)
   }
   return NaN
 }

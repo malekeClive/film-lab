@@ -1,7 +1,9 @@
 import { curveProblem } from '../engine/curve'
 import { FilmLabError } from '../image/errors'
 import {
-  ADJUSTMENT_RANGES, ENGINE_VERSION, SCHEMA_VERSION, type AdjustmentKey, type CurvePoint, type Recipe,
+  ADJUSTMENT_RANGES, colorValues, CURVE_CHANNELS, ENGINE_VERSION, GRADING_ZONES, MIXER_BANDS, MIXER_KEYS,
+  NEUTRAL_CURVE, NEUTRAL_GRADING, NEUTRAL_MIXER, SCHEMA_VERSION,
+  type AdjustmentKey, type CurveChannel, type CurvePoint, type Recipe,
 } from './recipe'
 
 export const MAX_NAME_LENGTH = 60
@@ -9,17 +11,22 @@ export const MAX_DESCRIPTION_LENGTH = 200
 const MAX_JSON_LENGTH = 100_000
 
 /**
- * Engine versions whose recipes render the same on the current engine.
- * 0.1.0 could only render neutral values, which have not changed meaning.
+ * Readable engine versions per recipe format. All of them render the same on
+ * the current engine: 0.3.0 only added steps that do nothing when neutral.
  */
-const COMPATIBLE_ENGINES = ['0.1.0', ENGINE_VERSION]
+const COMPATIBLE_ENGINES: Record<number, readonly string[]> = {
+  1: ['0.1.0', '0.2.0'],
+  [SCHEMA_VERSION]: [ENGINE_VERSION],
+}
 
 const ADJUSTMENTS = Object.keys(ADJUSTMENT_RANGES) as AdjustmentKey[]
 const EFFECTS = ['grain', 'halation', 'bloom', 'vignette'] as const
-const FIELDS = [
+const fieldsWith = (...added: string[]) => [
   'schemaVersion', 'engineVersion', 'id', 'name', 'description', 'inputColorSpace', 'gradingDomain',
-  ...ADJUSTMENTS, 'curves', 'effects',
+  ...ADJUSTMENTS, 'curves', ...added, 'effects',
 ]
+const FIELDS_V1 = fieldsWith()
+const FIELDS = fieldsWith('mixer', 'grading')
 
 type Fields = Record<string, unknown>
 
@@ -54,20 +61,63 @@ export function recipeNameProblem(name: string): string | null {
   return name.length > MAX_NAME_LENGTH ? `Recipe names can have at most ${MAX_NAME_LENGTH} characters.` : null
 }
 
+/** Format 1 to 2: the fields that did not exist yet become neutral. */
+function upgradeV1(data: unknown): Fields {
+  const fields = object(data, 'The recipe', FIELDS_V1)
+  const { master } = object(fields.curves, 'curves', ['master'])
+  return {
+    ...fields,
+    curves: { master, red: NEUTRAL_CURVE, green: NEUTRAL_CURVE, blue: NEUTRAL_CURVE },
+    mixer: NEUTRAL_MIXER,
+    grading: NEUTRAL_GRADING,
+  }
+}
+
+function curve(value: unknown, channel: CurveChannel): CurvePoint[] {
+  if (!Array.isArray(value) || !value.every((point) => Array.isArray(point) && point.length === 2)) {
+    return fail(`curves.${channel} must be a list of [x, y] points.`)
+  }
+  const problem = curveProblem(value as CurvePoint[])
+  if (problem) fail(`curves.${channel}: ${problem}`)
+  return (value as CurvePoint[]).map(([x, y]) => [x, y] as const)
+}
+
+/** Copies the mixer and grading in a fixed field order, then checks every number. */
+function colorFields(mixerData: unknown, gradingData: unknown): Pick<Recipe, 'mixer' | 'grading'> {
+  const pick = (value: unknown, label: string, keys: readonly string[]) => {
+    const fields = object(value, label, keys)
+    return Object.fromEntries(keys.map((key) => [key, fields[key]]))
+  }
+  const bands = object(mixerData, 'mixer', MIXER_BANDS)
+  const mixer = Object.fromEntries(
+    MIXER_BANDS.map((band) => [band, pick(bands[band], `mixer.${band}`, MIXER_KEYS)]),
+  ) as unknown as Recipe['mixer']
+  const zones = object(gradingData, 'grading', [...GRADING_ZONES, 'balance'])
+  const grading = {
+    ...Object.fromEntries(
+      GRADING_ZONES.map((zone) => [zone, pick(zones[zone], `grading.${zone}`, ['hue', 'amount', 'luminance'])]),
+    ),
+    balance: zones.balance,
+  } as unknown as Recipe['grading']
+  for (const [label, value, min, max] of colorValues({ mixer, grading })) number(value, label, min, max)
+  return { mixer, grading }
+}
+
 /** Checks untrusted data and returns a clean recipe. Throws FilmLabError with the reason. */
 export function parseRecipe(data: unknown): Recipe {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return fail('This is not a recipe.')
   // Versions first: a newer file may well have fields we do not know.
   const { schemaVersion, engineVersion } = data as Fields
   if (schemaVersion === undefined) fail('This is not a recipe: schemaVersion is missing.')
-  if (schemaVersion !== SCHEMA_VERSION) {
-    fail(`Recipe format ${JSON.stringify(schemaVersion)} is not supported. This version reads format ${SCHEMA_VERSION}.`)
+  const engines = typeof schemaVersion === 'number' ? COMPATIBLE_ENGINES[schemaVersion] : undefined
+  if (!engines) {
+    fail(`Recipe format ${JSON.stringify(schemaVersion)} is not supported. This version reads formats 1 to ${SCHEMA_VERSION}.`)
   }
-  if (!COMPATIBLE_ENGINES.includes(engineVersion as string)) {
+  if (!engines!.includes(engineVersion as string)) {
     fail(`Recipes for engine ${JSON.stringify(engineVersion)} are not supported. This is engine ${ENGINE_VERSION}.`)
   }
 
-  const fields = object(data, 'The recipe', FIELDS)
+  const fields = object(schemaVersion === 1 ? upgradeV1(data) : data, 'The recipe', FIELDS)
   const id = string(fields.id, 'id', 64)
   if (!/^[A-Za-z0-9_-]+$/.test(id)) fail('id may only use letters, digits, - and _.')
   const name = string(fields.name, 'name', MAX_NAME_LENGTH)
@@ -80,12 +130,10 @@ export function parseRecipe(data: unknown): Recipe {
     ADJUSTMENTS.map((key) => [key, number(fields[key], key, ...ADJUSTMENT_RANGES[key])]),
   ) as Record<AdjustmentKey, number>
 
-  const { master } = object(fields.curves, 'curves', ['master'])
-  if (!Array.isArray(master) || !master.every((point) => Array.isArray(point) && point.length === 2)) {
-    return fail('curves.master must be a list of [x, y] points.')
-  }
-  const problem = curveProblem(master as unknown as CurvePoint[])
-  if (problem) fail(problem)
+  const curveFields = object(fields.curves, 'curves', CURVE_CHANNELS)
+  const curves = Object.fromEntries(
+    CURVE_CHANNELS.map((channel) => [channel, curve(curveFields[channel], channel)]),
+  ) as unknown as Recipe['curves']
 
   const effectFields = object(fields.effects, 'effects', EFFECTS)
   const effects = Object.fromEntries(
@@ -103,7 +151,8 @@ export function parseRecipe(data: unknown): Recipe {
     inputColorSpace: 'srgb',
     gradingDomain: 'srgb-encoded',
     ...adjustments,
-    curves: { master: master.map(([x, y]) => [x, y] as const) },
+    curves,
+    ...colorFields(fields.mixer, fields.grading),
     effects,
   }
 }

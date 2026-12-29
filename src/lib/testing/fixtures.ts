@@ -49,12 +49,12 @@ export const pngHeader = (
   )
 
 /** Matrix profile with a parametric sRGB-shaped curve or a plain gamma. */
-export function iccProfile(options: { colorants: number[][]; gamma?: number; space?: string; name?: string }) {
-  const { colorants, gamma, space = 'RGB ', name = 'Test profile' } = options
+export function iccProfile(options: { colorants: number[][]; gamma?: number; space?: string; name?: string; offsets?: [number, number] }) {
+  const { colorants, gamma, space = 'RGB ', name = 'Test profile', offsets } = options
   const fixed = (v: number) => u32(Math.round(v * 65536))
   const curve =
     gamma === undefined
-      ? join(bytesOf('para'), u32(0), u16(3), u16(0), ...[2.4, 1 / 1.055, 0.055 / 1.055, 1 / 12.92, 0.04045].map(fixed))
+      ? join(bytesOf('para'), u32(0), u16(offsets ? 4 : 3), u16(0), ...[2.4, 1 / 1.055, 0.055 / 1.055, 1 / 12.92, 0.04045, ...(offsets ?? [])].map(fixed))
       : join(bytesOf('curv'), u32(0), u32(1), u16(Math.round(gamma * 256)))
   const tags: [string, Uint8Array][] = [
     ['desc', join(bytesOf('desc'), u32(0), u32(name.length + 1), bytesOf(name), [0])],
@@ -117,4 +117,72 @@ export function compare(a: ArrayLike<number>, b: ArrayLike<number>) {
     if (delta > max) max = delta
   }
   return { max, differing }
+}
+
+type RawEntry = [tag: number, type: 1 | 2 | 3 | 4, values: number[]]
+export interface RawDirectory {
+  entries?: RawEntry[]
+  /** Referenced through tags 0x0201 and 0x0202, or as one strip. */
+  jpeg?: { data: Uint8Array; as: 'pointer' | 'strip' }
+  children?: RawDirectory[]
+}
+
+/** TIFF-based camera RAW container. The first directory comes first; the rest are chained. */
+export function rawFile(directories: RawDirectory[], options: { little?: boolean; cr2?: boolean } = {}) {
+  const { little = true, cr2 = false } = options
+  const parts: number[] = [...bytesOf(little ? 'II' : 'MM')]
+  const put = (at: number, size: number, value: number) => {
+    for (let i = 0; i < size; i++) parts[at + i] = (value >>> (8 * (little ? i : size - 1 - i))) & 255
+  }
+  const append = (data: ArrayLike<number>) => {
+    const at = parts.length
+    for (let i = 0; i < data.length; i++) parts.push(data[i])
+    return at
+  }
+  put(2, 2, 42)
+  put(4, 4, 16)
+  append(cr2 ? [0x43, 0x52, 2, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0, 0, 0, 0])
+  const write = ({ entries = [], jpeg, children = [] }: RawDirectory): { start: number; next: number } => {
+    const all: RawEntry[] = [...entries]
+    if (jpeg) all.push([jpeg.as === 'strip' ? 0x0111 : 0x0201, 4, [0]], [jpeg.as === 'strip' ? 0x0117 : 0x0202, 4, [jpeg.data.length]])
+    if (children.length) all.push([0x014a, 4, children.map(() => 0)])
+    all.sort((a, b) => a[0] - b[0])
+    const start = append(new Uint8Array(2 + all.length * 12 + 4))
+    put(start, 2, all.length)
+    all.forEach(([tag, type, values], i) => {
+      const entry = start + 2 + i * 12
+      const size = type === 3 ? 2 : type === 4 ? 4 : 1
+      put(entry, 2, tag)
+      put(entry + 2, 2, type)
+      put(entry + 4, 4, values.length)
+      let at = entry + 8
+      if (size * values.length > 4) {
+        at = append(new Uint8Array(size * values.length))
+        put(entry + 8, 4, at)
+      }
+      let filled = values
+      if (jpeg && (tag === 0x0111 || tag === 0x0201)) filled = [append(jpeg.data)]
+      if (tag === 0x014a) filled = children.map((child) => write(child).start)
+      filled.forEach((value, n) => put(at + n * size, size, value))
+    })
+    return { start, next: start + 2 + all.length * 12 }
+  }
+  let link = -1
+  for (const directory of directories) {
+    const { start, next } = write(directory)
+    if (link >= 0) put(link, 4, start)
+    link = next
+  }
+  return new Uint8Array(parts)
+}
+
+export const asciiEntry = (tag: number, value: string): RawEntry => [tag, 2, [...bytesOf(`${value}\0`)]]
+
+/** Fujifilm container: a fixed header that points to one JPEG. */
+export function rafFile(jpeg: Uint8Array) {
+  const header = new Uint8Array(160)
+  header.set(bytesOf('FUJIFILMCCD-RAW 0201FF383501'))
+  header.set(u32(160), 84)
+  header.set(u32(jpeg.length), 88)
+  return join(header, jpeg)
 }

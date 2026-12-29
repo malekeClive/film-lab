@@ -1,7 +1,10 @@
 import { FilmLabError } from '../image/errors'
-import { assertRenderable, type Recipe } from '../recipes/recipe'
-import { curveTangents } from './curve'
-import { whiteBalanceGains } from './grade'
+import {
+  assertRenderable, CURVE_CHANNELS, GRADING_ZONES, isNeutralCurve, isNeutralGrading, isNeutralMixer, MIXER_BANDS, MIXER_KEYS,
+  type Recipe,
+} from '../recipes/recipe'
+import { curveTangents, MAX_CURVE_POINTS } from './curve'
+import { whiteBalanceGains, zoneTint } from './grade'
 import { FULLSCREEN_VERTEX, GRADE_FRAGMENT, PRESENT_FRAGMENT } from './shaders'
 import { fitWithin, resolveView, type Size, type View } from './viewport'
 
@@ -206,10 +209,24 @@ export class Renderer {
     gl.uniform1f(this.grade.uniform('u_highlights'), recipe.highlights)
     gl.uniform1f(this.grade.uniform('u_contrast'), recipe.contrast)
     gl.uniform1f(this.grade.uniform('u_saturation'), recipe.saturation)
-    const points = recipe.curves.master
-    const tangents = curveTangents(points)
-    gl.uniform1i(this.grade.uniform('u_curveCount'), points.length)
-    gl.uniform3fv(this.grade.uniform('u_curve'), points.flatMap(([x, y], i) => [x, y, tangents[i]]))
+    const curveData = new Float32Array(CURVE_CHANNELS.length * MAX_CURVE_POINTS * 3)
+    const curveCounts = CURVE_CHANNELS.map((channel, c) => {
+      const points = recipe.curves[channel]
+      // The master always runs: skipping it changes the rounding of older recipes.
+      if (channel !== 'master' && isNeutralCurve(points)) return 0
+      const tangents = curveTangents(points)
+      curveData.set(points.flatMap(([x, y], i) => [x, y, tangents[i]]), c * MAX_CURVE_POINTS * 3)
+      return points.length
+    })
+    gl.uniform1iv(this.grade.uniform('u_curveCount'), curveCounts)
+    gl.uniform3fv(this.grade.uniform('u_curve'), curveData)
+    const { grading, mixer } = recipe
+    gl.uniform1i(this.grade.uniform('u_mixerOn'), isNeutralMixer(mixer) ? 0 : 1)
+    gl.uniform3fv(this.grade.uniform('u_mixer'), MIXER_BANDS.flatMap((band) => MIXER_KEYS.map((key) => mixer[band][key])))
+    gl.uniform1i(this.grade.uniform('u_gradingOn'), isNeutralGrading(grading) ? 0 : 1)
+    gl.uniform3fv(this.grade.uniform('u_zoneTint'), GRADING_ZONES.flatMap((zone) => zoneTint(grading[zone])))
+    gl.uniform3fv(this.grade.uniform('u_zoneLuminance'), GRADING_ZONES.map((zone) => grading[zone].luminance))
+    gl.uniform1f(this.grade.uniform('u_balance'), grading.balance)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 

@@ -5,7 +5,7 @@ import type { Recipe } from '../recipes/recipe'
 export interface StoredPhoto {
   id: string
   name: string
-  /** A copy of the imported file, byte for byte. */
+  /** A copy of the imported file, byte for byte. For camera RAW, only its embedded JPEG. */
   file: Blob
   info: ImageInfo
   /** Small ungraded PNG, used for the photo list and the contact sheet. */
@@ -13,7 +13,7 @@ export interface StoredPhoto {
   addedAt: number
 }
 
-const VERSION = 1
+const VERSION = 3
 
 const settle = <T>(request: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
@@ -25,13 +25,25 @@ const settle = <T>(request: IDBRequest<T>) =>
 export class Database {
   private constructor(private readonly db: IDBDatabase) {}
 
-  /** `starters` are written once, when the database is first created. */
-  static async open(name: string, starters: readonly Recipe[]): Promise<Database> {
+  /**
+   * `starters[n]` is written once, when a database moves past version n. So new
+   * looks reach existing libraries, and deleted ones do not come back.
+   */
+  static async open(name: string, starters: readonly (readonly Recipe[])[]): Promise<Database> {
     const request = indexedDB.open(name, VERSION)
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore('photos', { keyPath: 'id' })
-      const recipes = request.result.createObjectStore('recipes', { keyPath: 'id' })
-      for (const recipe of starters) recipes.put(recipe)
+    request.onupgradeneeded = ({ oldVersion }) => {
+      if (oldVersion < 1) {
+        request.result.createObjectStore('photos', { keyPath: 'id' })
+        request.result.createObjectStore('recipes', { keyPath: 'id' })
+      }
+      const recipes = request.transaction!.objectStore('recipes')
+      for (const recipe of starters.slice(oldVersion, VERSION).flat()) {
+        // The user may have imported and edited this look already: keep theirs.
+        const existing = recipes.getKey(recipe.id)
+        existing.onsuccess = () => {
+          if (existing.result === undefined) recipes.put(recipe)
+        }
+      }
     }
     const db = await settle(request)
     db.onversionchange = () => db.close() // let another tab upgrade

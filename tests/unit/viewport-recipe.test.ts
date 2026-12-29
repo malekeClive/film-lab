@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { fitScale, resolveView, zoomAt } from '@/lib/engine/viewport'
 import { exportFileName } from '@/lib/export/export-image'
-import { assertRenderable, IDENTITY_RECIPE, type Recipe } from '@/lib/recipes/recipe'
+import { assertRenderable, IDENTITY_RECIPE, NEUTRAL_BAND, NEUTRAL_CURVES, NEUTRAL_GRADING, NEUTRAL_MIXER, type Recipe } from '@/lib/recipes/recipe'
 
 const canvas = { width: 800, height: 600 }
 const image = { width: 4000, height: 3000 }
@@ -28,7 +28,9 @@ test('the engine refuses values it would ignore or misrender', () => {
   expect(check({})).not.toThrow()
   expect(check({ exposureEV: 4 })).toThrow('exposureEV')
   expect(check({ tint: NaN })).toThrow('tint')
-  expect(check({ curves: { master: [[0, 0]] } })).toThrow('2 to 16')
+  expect(check({ curves: { ...NEUTRAL_CURVES, blue: [[0, 0]] } })).toThrow('blue curve: A curve needs 2 to 16')
+  expect(check({ mixer: { ...NEUTRAL_MIXER, aqua: { ...NEUTRAL_BAND, hue: 1.1 } } })).toThrow('mixer.aqua.hue')
+  expect(check({ grading: { ...NEUTRAL_GRADING, balance: NaN } })).toThrow('grading.balance')
   expect(check({ effects: { ...IDENTITY_RECIPE.effects, grain: 0.2 } })).toThrow('grain')
 })
 

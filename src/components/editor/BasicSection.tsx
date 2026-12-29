@@ -1,8 +1,6 @@
-import { RotateCcw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Slider } from '@/components/ui/slider'
 import { ADJUSTMENT_RANGES, NEUTRAL_ADJUSTMENTS, type AdjustmentKey } from '@/lib/recipes/recipe'
 import { updateRecipe, useEditor } from '@/state/editor-store'
+import { AdjustmentSlider, formatPercent } from './AdjustmentSlider'
 import { PanelSection } from './PanelSection'
 
 const CONTROLS: { key: AdjustmentKey; label: string; step: number }[] = [
@@ -16,40 +14,22 @@ const CONTROLS: { key: AdjustmentKey; label: string; step: number }[] = [
 ]
 
 function formatValue(key: AdjustmentKey, value: number): string {
-  const sign = value > 0 ? '+' : ''
-  return key === 'exposureEV' ? `${sign}${value.toFixed(2)} EV` : `${sign}${Math.round(value * 100)}`
+  return key === 'exposureEV' ? `${value > 0 ? '+' : ''}${value.toFixed(2)} EV` : formatPercent(value)
 }
 
 function Adjustment({ id, label, step }: { id: AdjustmentKey; label: string; step: number }) {
   const value = useEditor((state) => state.recipe[id])
   const [min, max] = ADJUSTMENT_RANGES[id]
-  const text = formatValue(id, value)
   return (
-    <div>
-      <div className="flex h-6 items-center text-xs">
-        <span>{label}</span>
-        <span className="mr-1 ml-auto text-muted-foreground">{text}</span>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          aria-label={`Reset ${label}`}
-          disabled={value === 0}
-          className="disabled:opacity-0"
-          onClick={() => updateRecipe({ [id]: 0 })}
-        >
-          <RotateCcw aria-hidden />
-        </Button>
-      </div>
-      <Slider
-        aria-label={label}
-        aria-valuetext={text}
-        min={min}
-        max={max}
-        step={step}
-        value={[value]}
-        onValueChange={([next]) => updateRecipe({ [id]: next })}
-      />
-    </div>
+    <AdjustmentSlider
+      label={label}
+      text={formatValue(id, value)}
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      onChange={(next) => updateRecipe({ [id]: next })}
+    />
   )
 }
 

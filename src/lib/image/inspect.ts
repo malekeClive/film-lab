@@ -1,12 +1,15 @@
 import { FilmLabError } from './errors'
 import { parseExif, type ExifInfo } from './exif'
 import { identifyProfile, type ProfileInfo } from './icc'
+import type { RawType } from './raw'
 
 /** Upper bound on decoded pixels. 64 MP is 256 MB as RGBA8. See docs/DECISIONS.md. */
 export const MAX_PIXELS = 64_000_000
 
 export interface ImageInfo {
   format: 'jpeg' | 'png'
+  /** The camera RAW type this JPEG was taken from. */
+  embeddedIn?: RawType
   /** Size as shown, after EXIF orientation. */
   width: number
   height: number
@@ -38,11 +41,13 @@ const text = (bytes: Uint8Array, start: number, end: number) =>
 function identifyUnsupported(bytes: Uint8Array): string {
   const head = text(bytes, 0, 4)
   if (text(bytes, 4, 8) === 'ftyp') {
+    if (text(bytes, 8, 12) === 'crx ') return 'Canon CR3'
     return text(bytes, 8, 12).startsWith('avi') ? 'AVIF' : 'HEIC/HEIF'
   }
   if (head === 'RIFF' && text(bytes, 8, 12) === 'WEBP') return 'WebP'
   if (head === 'GIF8') return 'GIF'
-  if (head === 'II*\0' || head === 'MM\0*') return 'TIFF or camera RAW'
+  if (head === 'II*\0' || head === 'MM\0*') return 'TIFF and this kind of camera RAW'
+  if (head === 'IIRO' || head === 'IIRS' || head === 'IIU\0') return 'This kind of camera RAW'
   return ''
 }
 
@@ -184,7 +189,7 @@ export async function inspectImage(bytes: Uint8Array): Promise<ImageInfo> {
       throw new FilmLabError(
         found
           ? `${found} files are not supported. Convert the photo to JPEG or PNG first.`
-          : 'This file is not a JPEG or PNG image.',
+          : 'This file is not a JPEG or PNG image, or a supported camera RAW file.',
       )
     }
   } catch (error) {

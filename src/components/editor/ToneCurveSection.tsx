@@ -1,8 +1,10 @@
-import { useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { Button } from '@/components/ui/button'
 import { clamp01 } from '@/lib/engine/color'
 import { curveTangents, evaluateCurve, MAX_CURVE_POINTS, MIN_CURVE_GAP } from '@/lib/engine/curve'
-import { isNeutralCurve, NEUTRAL_CURVE, type CurvePoint } from '@/lib/recipes/recipe'
+import { CURVE_CHANNELS, isNeutralCurve, NEUTRAL_CURVE, NEUTRAL_CURVES, type CurveChannel, type CurvePoint } from '@/lib/recipes/recipe'
 import { updateRecipe, useEditor } from '@/state/editor-store'
+import { OptionPicker } from './OptionPicker'
 import { PanelSection } from './PanelSection'
 
 const SIZE = 256
@@ -12,7 +14,15 @@ const GRAB_RADIUS = 0.05
 /** Four decimals: finer than 8-bit output, and readable in exported JSON. */
 const round = (value: number) => Math.round(value * 1e4) / 1e4
 
-const setPoints = (points: readonly CurvePoint[]) => updateRecipe({ curves: { master: points } })
+const CHANNELS: Record<CurveChannel, { label: string; stroke: string }> = {
+  master: { label: 'Master', stroke: 'stroke-foreground' },
+  red: { label: 'Red', stroke: 'stroke-[#f07167]' },
+  green: { label: 'Green', stroke: 'stroke-[#7cc47f]' },
+  blue: { label: 'Blue', stroke: 'stroke-[#6ea8fe]' },
+}
+
+/** A straight line that still has extra points also counts, so they can be cleared. */
+const isEdited = (points: readonly CurvePoint[]) => !isNeutralCurve(points) || points.length > 2
 
 /** Moves one point. Ends keep their x; others stay between their neighbors. */
 function movePoint(points: readonly CurvePoint[], index: number, x: number, y: number): CurvePoint[] {
@@ -34,7 +44,12 @@ const removePoint = (points: readonly CurvePoint[], index: number) =>
   index === 0 || index === points.length - 1 ? points : points.filter((_, i) => i !== index)
 
 export function ToneCurveSection() {
-  const points = useEditor((state) => state.recipe.curves.master)
+  const [channel, setChannel] = useState<CurveChannel>('master')
+  const curves = useEditor((state) => state.recipe.curves)
+  const points = curves[channel]
+  const { label, stroke } = CHANNELS[channel]
+  const setPoints = (next: readonly CurvePoint[]) =>
+    updateRecipe({ curves: { ...useEditor.getState().recipe.curves, [channel]: next } })
   const svg = useRef<SVGSVGElement>(null)
   const dragging = useRef<number | null>(null)
   const addedAt = useRef(-Infinity)
@@ -73,7 +88,7 @@ export function ToneCurveSection() {
   const onPointerMove = (event: PointerEvent) => {
     if (dragging.current === null) return
     const [x, y] = locate(event)
-    setPoints(movePoint(useEditor.getState().recipe.curves.master, dragging.current, x, y))
+    setPoints(movePoint(useEditor.getState().recipe.curves[channel], dragging.current, x, y))
   }
 
   // On the chart, not the points: pointer capture sends the event here.
@@ -98,13 +113,22 @@ export function ToneCurveSection() {
   return (
     <PanelSection
       title="Tone Curve"
-      reset={{ enabled: !isNeutralCurve(points) || points.length > 2, onReset: () => setPoints(NEUTRAL_CURVE) }}
+      reset={{
+        enabled: CURVE_CHANNELS.some((key) => isEdited(curves[key])),
+        onReset: () => updateRecipe({ curves: NEUTRAL_CURVES }),
+      }}
     >
+      <OptionPicker
+        label="Curve channel"
+        value={channel}
+        onChange={setChannel}
+        options={CURVE_CHANNELS.map((key) => ({ value: key, label: CHANNELS[key].label, edited: isEdited(curves[key]) }))}
+      />
       <svg
         ref={svg}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         role="group"
-        aria-label="Master tone curve"
+        aria-label={`${label} tone curve`}
         className="block aspect-square w-full cursor-crosshair touch-none overflow-visible rounded-sm bg-stage"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -117,7 +141,7 @@ export function ToneCurveSection() {
           className="stroke-border"
         />
         <path d={`M0 ${SIZE}L${SIZE} 0`} className="stroke-input" strokeDasharray="3 4" />
-        <path d={path} fill="none" strokeWidth={2} className="stroke-foreground" />
+        <path d={path} fill="none" strokeWidth={2} className={stroke} />
         {points.map(([x, y], index) => (
           <circle
             key={index}
@@ -137,7 +161,12 @@ export function ToneCurveSection() {
           />
         ))}
       </svg>
-      <p className="mt-2 text-xs text-muted-foreground">Click to add a point. Double-click or press Delete to remove one.</p>
+      <div className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
+        <p className="flex-1">Click to add a point. Double-click or press Delete to remove one.</p>
+        <Button size="xs" variant="ghost" disabled={!isEdited(points)} onClick={() => setPoints(NEUTRAL_CURVE)}>
+          Reset {label}
+        </Button>
+      </div>
     </PanelSection>
   )
 }

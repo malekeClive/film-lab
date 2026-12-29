@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useRef } from 'react'
 import { Button } from '@/components/ui/button'
+import { RAW_EXTENSIONS } from '@/lib/image/raw'
 import { editor } from '@/state/editor-controller'
 import { useEditor } from '@/state/editor-store'
 
@@ -12,7 +13,7 @@ export function ImportButton({ className }: { className?: string }) {
       <input
         ref={input}
         type="file"
-        accept="image/jpeg,image/png"
+        accept={['image/jpeg', 'image/png', ...RAW_EXTENSIONS].join()}
         multiple
         hidden
         onChange={(event) => {

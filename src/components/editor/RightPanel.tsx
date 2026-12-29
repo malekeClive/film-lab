@@ -1,11 +1,13 @@
 import { TriangleAlert } from 'lucide-react'
 import { selectActivePhoto, useEditor } from '@/state/editor-store'
 import { BasicSection } from './BasicSection'
+import { ColorGradingSection } from './ColorGradingSection'
+import { ColorMixerSection } from './ColorMixerSection'
 import { PanelSection } from './PanelSection'
 import { RecipeSection } from './RecipeSection'
 import { ToneCurveSection } from './ToneCurveSection'
 
-const COMING_SOON = ['Color Mixer', 'Color Grading', 'Film Effects']
+const COMING_SOON = ['Film Effects']
 
 const ORIENTATIONS: Record<number, string> = {
   1: 'Upright',
@@ -24,7 +26,7 @@ export function RightPanel() {
 
   const rows: [string, string][] = photo
     ? [
-        ['Format', photo.info.format.toUpperCase()],
+        ['Format', photo.info.embeddedIn ? `JPEG embedded in ${photo.info.embeddedIn}` : photo.info.format.toUpperCase()],
         ['Size', `${photo.info.width} × ${photo.info.height}`],
         ['Preview', previewSize ? `${previewSize.width} × ${previewSize.height}` : 'Not ready'],
         ['Orientation', ORIENTATIONS[photo.info.orientation]],
@@ -58,6 +60,8 @@ export function RightPanel() {
       <RecipeSection />
       <BasicSection />
       <ToneCurveSection />
+      <ColorMixerSection />
+      <ColorGradingSection />
       <ul>
         {COMING_SOON.map((name) => (
           <li key={name} className="flex items-center justify-between border-b px-4 py-3 text-sm text-muted-foreground">

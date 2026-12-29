@@ -2,7 +2,7 @@
 
 A local, desktop web tool for building and checking the photo looks used by the camera app. Rendering runs on the GPU with WebGL 2. Photos never leave the computer.
 
-**Current state: Phase C.** You can import photos, build looks with sliders and a tone curve, save them as recipes, check one look across all photos, and export photos at full resolution. See [STATUS.md](STATUS.md).
+**Current state: Phase D.** You can import photos, build looks with sliders, master and RGB curves, a color mixer and color grading wheels, save them as recipes, check one look across all photos, and export photos at full resolution. See [STATUS.md](STATUS.md).
 
 ## Run
 
@@ -19,12 +19,15 @@ pnpm build       # type check and production build
 
 ## Use
 
-- Import with the button, or drop JPEG/PNG files on the window.
+- Import with the button, or drop files on the window: JPEG, PNG, or camera RAW (DNG, RAF, NEF, ARW, CR2).
+- From a RAW file, Film Lab uses the JPEG the camera stored inside it. It does not develop the sensor data, so there is no extra highlight or shadow detail. Only that JPEG is kept in the library; keep your RAW files.
 - Drag the split line, or focus it and use the arrow keys (Shift for larger steps, Home/End for the ends).
 - **Recipes:** pick one from the list, or press New. Save with the button or ⌘S. Duplicate copies what is on screen, unsaved changes included.
 - **All photos** in the status bar shows every photo with the current recipe.
 - Recipes import and export as JSON. You can also drop `.json` files on the window. An import never overwrites an existing recipe.
 - Click the tone curve to add a point, drag to move it, double-click to remove it. Arrow keys and Delete work too.
+- **Color Mixer:** pick a color, then change its hue, saturation and luminance. For black and white, set Saturation in Basic to -100 and use the luminance values as a color filter.
+- **Color Grading:** drag in the wheel to color shadows, midtones or highlights. Arrow keys work too.
 - Scroll or pinch to zoom, drag to pan.
 
 ## Your data
@@ -34,7 +37,8 @@ Recipes and copies of imported photos live in this browser's storage for this ad
 ## Layout
 
 ```
-src/lib/image/      file inspection (EXIF, ICC, PNG chunks) and decoding
+recipes/            looks as JSON, added to the library once; film/ has the film-style set
+src/lib/image/      file inspection (EXIF, ICC, PNG chunks), JPEG from camera RAW, decoding
 src/lib/engine/     shaders, renderer, curve, histogram, framing math, CPU reference
 src/lib/export/     full-resolution tiled export
 src/lib/recipes/    recipe contract, validation, starter looks

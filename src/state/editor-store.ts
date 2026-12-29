@@ -7,7 +7,7 @@ import { IDENTITY_RECIPE, type Recipe } from '@/lib/recipes/recipe'
 export interface Photo {
   id: string
   name: string
-  /** The original file. It is only ever read. */
+  /** The chosen file, or the JPEG taken from a camera RAW file. It is only ever read. */
   file: Blob
   info: ImageInfo
   thumbnail: Blob

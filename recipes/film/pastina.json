@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "engineVersion": "0.3.0",
+  "id": "pastina",
+  "name": "Pastina",
+  "description": "Soft and gentle. Light skin, lively greens and blues.",
+  "inputColorSpace": "srgb",
+  "gradingDomain": "srgb-encoded",
+  "exposureEV": 0,
+  "temperature": 0,
+  "tint": 0,
+  "contrast": -0.05,
+  "highlights": -0.25,
+  "shadows": 0.1,
+  "saturation": 0.04,
+  "curves": {
+    "master": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "red": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "green": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "blue": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  },
+  "mixer": {
+    "red": {
+      "hue": -0.05,
+      "saturation": -0.04,
+      "luminance": 0.04
+    },
+    "orange": {
+      "hue": -0.05,
+      "saturation": -0.08,
+      "luminance": 0.08
+    },
+    "yellow": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "green": {
+      "hue": 0,
+      "saturation": 0.1,
+      "luminance": 0
+    },
+    "aqua": {
+      "hue": 0,
+      "saturation": 0.08,
+      "luminance": 0
+    },
+    "blue": {
+      "hue": 0,
+      "saturation": 0.12,
+      "luminance": -0.05
+    },
+    "purple": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    },
+    "magenta": {
+      "hue": 0,
+      "saturation": 0,
+      "luminance": 0
+    }
+  },
+  "grading": {
+    "shadows": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "midtones": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "highlights": {
+      "hue": 0,
+      "amount": 0,
+      "luminance": 0
+    },
+    "balance": 0
+  },
+  "effects": {
+    "grain": 0,
+    "halation": 0,
+    "bloom": 0,
+    "vignette": 0
+  }
+}

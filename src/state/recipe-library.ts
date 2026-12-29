@@ -1,5 +1,5 @@
 import { describeError } from '@/lib/image/errors'
-import { STARTER_LOOKS } from '@/lib/recipes/looks'
+import { LOOK_BATCHES } from '@/lib/recipes/looks'
 import { IDENTITY_RECIPE, isNeutral, type Recipe } from '@/lib/recipes/recipe'
 import { MAX_NAME_LENGTH, parseRecipe, parseRecipeJson, recipeNameProblem, sameRecipe, serializeRecipe, slugify } from '@/lib/recipes/schema'
 import { saveBlob } from './save-blob'
@@ -45,7 +45,7 @@ export async function loadRecipes(): Promise<void> {
       }
     }
   } catch (error) {
-    recipes.push(...STARTER_LOOKS)
+    recipes.push(...LOOK_BATCHES.flat())
     notify('error', `Browser storage is not available, so nothing will be kept after a reload. ${describeError(error)}`)
   }
   useEditor.setState({ recipes: recipes.sort(byName) })

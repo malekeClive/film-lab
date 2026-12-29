@@ -1,7 +1,7 @@
 import { Renderer } from '@/lib/engine/renderer'
 import { computeHistogram } from '@/lib/engine/histogram'
 import { exportFileName, exportImage, type ExportFormat } from '@/lib/export/export-image'
-import { decodeImage, downscale } from '@/lib/image/decode'
+import { decodeImage, downscale, importImage } from '@/lib/image/decode'
 import { describeError } from '@/lib/image/errors'
 import { slugify } from '@/lib/recipes/schema'
 import type { Recipe } from '@/lib/recipes/recipe'
@@ -158,10 +158,10 @@ class EditorController {
       return
     }
     let firstId: string | null = null
-    for (const [index, file] of files.entries()) {
+    for (const [index, chosen] of files.entries()) {
       useEditor.setState({ busy: `Importing ${index + 1} of ${files.length}` })
       try {
-        const { bitmap, info } = await decodeImage(file)
+        const { bitmap, info, file } = await importImage(chosen)
         let thumbnail: Blob
         try {
           thumbnail = await this.createThumbnail(bitmap)
@@ -172,17 +172,17 @@ class EditorController {
         useEditor.setState((state) => ({
           photos: [
             ...state.photos,
-            { id, name: file.name, file, info, thumbnail, thumbnailUrl: URL.createObjectURL(thumbnail) },
+            { id, name: chosen.name, file, info, thumbnail, thumbnailUrl: URL.createObjectURL(thumbnail) },
           ],
         }))
         firstId ??= id
         try {
-          await (await openStorage()).putPhoto({ id, name: file.name, file, info, thumbnail, addedAt: Date.now() })
+          await (await openStorage()).putPhoto({ id, name: chosen.name, file, info, thumbnail, addedAt: Date.now() })
         } catch (error) {
-          notify('error', `${file.name} is open but was not stored, so a reload will remove it. ${describeError(error)}`)
+          notify('error', `${chosen.name} is open but was not stored, so a reload will remove it. ${describeError(error)}`)
         }
       } catch (error) {
-        notify('error', `${file.name}: ${describeError(error)}`)
+        notify('error', `${chosen.name}: ${describeError(error)}`)
       }
     }
     useEditor.setState({ busy: null })

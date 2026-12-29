@@ -26,6 +26,10 @@ describe('ICC', () => {
     expect(identifyProfile(iccProfile({ colorants: P3_XYZ, name: 'sRGB' })).kind).toBe('other-rgb')
     expect(identifyProfile(iccProfile({ colorants: SRGB_XYZ, gamma: 1.8 })).kind).toBe('other-rgb')
   })
+  test('reads the curve form with offsets, as Chrome writes it', () => {
+    expect(identifyProfile(iccProfile({ colorants: SRGB_XYZ, offsets: [0, 0] })).kind).toBe('srgb')
+    expect(identifyProfile(iccProfile({ colorants: SRGB_XYZ, offsets: [0.05, 0.05] })).kind).toBe('other-rgb')
+  })
   test('truncated profile is unknown', () => {
     expect(identifyProfile(iccProfile({ colorants: SRGB_XYZ }).subarray(0, 150)).kind).toBe('unknown')
   })

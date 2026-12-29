@@ -135,7 +135,7 @@ export function PreviewStage() {
         !photo && !opening && (
           <div className="absolute inset-0 grid place-items-center p-8">
             <div className="flex max-w-xs flex-col items-center gap-3 text-center">
-              <p className="text-sm">Drop JPEG or PNG photos here</p>
+              <p className="text-sm">Drop JPEG, PNG or camera RAW photos here</p>
               <ImportButton />
               <p className="text-xs text-muted-foreground">Photos stay on this computer. Nothing is uploaded.</p>
             </div>

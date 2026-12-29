@@ -31,4 +31,17 @@ Phase C, same date.
 21. **The contact sheet uses stored 512 px thumbnails.** Decoding every full-size photo on each change would be too slow. Rendering is sequential, as the brief suggests.
 22. **No storage library.** Plain IndexedDB needs about 80 lines here.
 
-Open: LUT details for Phase D; browser support matrix; final look calibration; mobile integration.
+Phase D, same date.
+
+23. **Recipe format 2, with format 1 upgraded on reading.** The new fields are required, so a file always states the full look. Pixels of five format 1 recipes were compared before and after: identical.
+24. **The mixer runs before contrast and curves.** It then selects the photo's own colors, not casts added by the look.
+25. **No separate black and white mixer.** The color mixer runs before saturation, so its luminance values do that job at saturation -100.
+26. **Mixer and grading reduce chroma instead of clipping channels.** Clipping shifts hue. Older steps still clip, because changing them would change existing recipes.
+27. **Grading balance affects color only.** Applied to luminance it could reverse tones near black.
+
+28. **No `.cube` export.** Requested by the project owner. Film Lab is an internal tool, and the mobile app will build its looks from the exported recipe JSON.
+29. **Draft looks join existing libraries through a database upgrade.** Each batch is added once. A recipe with the same id is kept, and deleted looks stay deleted.
+30. **Camera RAW through the embedded JPEG only.** The mobile input is expected to be processed JPEG, so looks should be tuned on camera-processed photos. Developing sensor data would need a decoder, a base look and a higher-precision input path.
+31. **Only the embedded JPEG is stored.** RAW files are often 25 to 80 MB each. The cost: if real RAW development comes later, those photos must be imported again.
+
+Open: how the mobile app evaluates recipes; browser support matrix; final look calibration; mobile integration.
