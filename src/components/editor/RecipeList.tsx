@@ -2,6 +2,7 @@ import { Copy, FileDown, FileUp, Plus, Trash2 } from 'lucide-react'
 import { cn } from 'cn'
 import { useRef } from 'react'
 import { Button } from '@/components/ui/button'
+import { recipeIcon } from '@/lib/recipes/icons'
 import { useEditor } from '@/state/editor-store'
 import {
   askToDeleteRecipe, duplicateRecipe, exportRecipe, importRecipes, isDraft, newRecipe, selectHasUnsavedChanges, selectRecipe,
@@ -21,10 +22,11 @@ export function RecipeList() {
         aria-current={id === active.id}
         onClick={onClick}
         className={cn(
-          'flex w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:outline-2',
+          'flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm hover:bg-accent focus-visible:outline-2',
           id === active.id && 'bg-accent outline-1 outline-primary',
         )}
       >
+        <img src={recipeIcon(id)} alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" />
         <span className="min-w-0 flex-1 truncate">{name}</span>
         {note && <span className="text-xs text-primary">{note}</span>}
       </button>
